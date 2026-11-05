@@ -1,4 +1,5 @@
 <script setup>
+
   const openNav = ref(false)
 
   const navLinks = [
@@ -26,7 +27,7 @@
           <ul class="hidden lg:flex items-center gap-6">
             <li v-for="link in navLinks" :key="link.path">
                 <NuxtLink 
-                :to="{path:link.path, query: {select: 'plastics'} }"
+                :to="{path: link.path, query: {select: link.name} }"
                 class="text-on-surface-variant dark:text-on-surface-variant hover:text-secondary dark:hover:text-secondary-fixed transition-colors duration-200 text-label-lg font-display"
                 > {{ link.name }} </NuxtLink>
             </li>

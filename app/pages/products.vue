@@ -1,3 +1,14 @@
+<script setup>
+    import { storeToRefs } from 'pinia';
+    // The store is auto-imported by Nuxt
+    const filterStore = useFilterStore()
+    const { cards } = storeToRefs(filterStore)
+
+    const formatCurrency = (value) => {
+        return new Intl.NumberFormat('en-NG').format(value)
+    }
+</script>
+
 <template>
     <main class="max-w-screen mx-auto px-margin-mobile md:px-margin-desktop py-8 min-h-screen">
         <!-- max-width -->
@@ -133,20 +144,24 @@
                     <div class="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-6">
                         <!--  -->
                         <!-- Card 1: Industrial Plastics -->
-                        <div class="bg-white border border-border-gray rounded-lg overflow-hidden group hover:border-secondary hover:shadow-md transition-all flex flex-col shadow-sm">
+                        <div v-for="card in cards" :key="card.id" class="bg-white border border-border-gray rounded-lg overflow-hidden group hover:border-secondary hover:shadow-md transition-all flex flex-col shadow-sm">
                             <div class="relative aspect-4/3 bg-surface-container overflow-hidden">
-                                <img alt="HDPE Water &amp; Chemical Storage Drums 220L" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDJmDJj_e1OnXnQjMbdm77A5DZC5FOpmAwb6elqjL9SE4LB2g4nKvUkqrt6SG74G-xU_Dbpf9yXNfqEmNYqlysb6sSCnYrmnI1H__2ZhuoIRw1rAOpQL4hCfo7XagF9a5fX3c1_HUYx_7d9EQHdOG0_WZ7cJXmEhRJklBOv0y9X1o33iYYDF8eNai1blZhrgWQAe419anOkFiOn9CH3rPC5O17lL6yLE9J0fUcLqKC1j9I40NGEU7Hxog"/>
-                                <div class="absolute top-3 left-3 bg-teal-50 border border-teal-200 text-teal-700 px-2 py-1 rounded-[4px] text-[10px] font-bold uppercase tracking-wider">IN STOCK</div>
-                                <div class="absolute top-3 right-3 bg-primary text-white px-2 py-1 rounded-[4px] text-[10px] font-bold uppercase tracking-wider">WHOLESALE BULK</div>
+                                <img 
+                                :alt=card.title 
+                                class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" 
+                                :src="card.image "/>
+                                <div 
+                                :class="card.inStock ? 'bg-teal-50 border-teal-200 text-teal-700' : 'bg-red-50 border-red-200 text-error' " class="absolute top-3 left-3  border px-2 py-1 rounded-[4px] text-[10px] font-bold uppercase tracking-wider">{{ card.inStock ? 'IN STOCK' : 'OUT OF STOCK' }}</div>
+                                <div v-if="card.badge" class="absolute top-3 right-3 bg-primary text-white px-2 py-1 rounded-[4px] text-[10px] font-bold uppercase tracking-wider">WHOLESALE BULK</div>
                             </div>
                             <div class="p-5 grow flex flex-col justify-between">
                                 <div>
-                                    <span class="inline-block px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-secondary-fixed text-on-secondary-fixed uppercase mb-2">INDUSTRIAL PLASTICS</span>
+                                    <span class="inline-block px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-secondary-fixed text-on-secondary-fixed uppercase mb-2">{{card.category}}</span>
                                     <h3 class="text-headline-sm font-headline-sm text-primary mb-1.5 line-clamp-1">
-                                        HDPE Water &amp; Chemical Storage Drums 220L
+                                        {{card.title}}
                                     </h3>
                                     <p class="text-body-sm text-on-surface-variant mb-3 line-clamp-2">
-                                        UN-certified blow molded high density polyethylene drum with airtight dual bung caps for liquid transport.
+                                        {{card.description}}
                                     </p>
                                     <NuxtLink to="/product-detail" class="inline-flex items-center gap-1 text-secondary text-label-md font-label-md hover:underline mb-4 font-semibold" href="#">
                                         View Product Details →
@@ -159,9 +174,9 @@
                                                 Unit Price
                                             </span>
                                             <span class="text-headline-sm font-bold text-primary">
-                                                ₦38,000 
+                                                ₦{{formatCurrency(card.price)}} 
                                                 <span class="text-label-md text-on-surface-variant font-normal">
-                                                    / drum
+                                                    / {{ card.unit }}
                                                 </span>
                                             </span>
                                         </div>
@@ -170,21 +185,24 @@
                                                 Remaining
                                             </span>
                                             <span class="text-teal-700 font-medium">
-                                                160 Drums in Lagos
+                                                {{card.quantityRemaining}} {{card.unitPlural}}  {{card.location}}
                                             </span>
                                         </div>
                                     </div>
-                                    <button class="w-full bg-primary py-2.5 rounded-md text-white font-label-lg flex items-center justify-center gap-2 hover:bg-secondary transition-colors shadow-sm">
+                                    <button
+                                        :disabled="!card.inStock"
+                                        :class="!card.inStock ? 'opacity-50 cursor-not-allowed bg-surface-container-high border-border-gray hover:bg-surface-container-highest transition-colors shadow-sm text-primary' : 'bg-primary text-white hover:bg-secondary transition-colors shadow-sm'"
+                                         class="w-full bg-primary py-2.5 rounded-md  font-label-lg flex items-center justify-center gap-2 ">
                                         <span class="material-symbols-outlined text-[18px]">
-                                            shopping_cart
+                                            {{card.inStock ? 'shopping_cart' : 'notifications'}}
                                         </span>
-                                        <span>Add to Cart</span>
+                                        <span>{{card.inStock ? 'Add to Cart' : 'Notify When In Stock'}}</span>
                                     </button>
                                 </div>
                             </div>
                         </div>
                         <!-- Card 2: Catering Equipment -->
-                        <div class="bg-white border border-border-gray rounded-lg overflow-hidden group hover:border-secondary hover:shadow-md transition-all flex flex-col shadow-sm">
+                        <!-- <div class="bg-white border border-border-gray rounded-lg overflow-hidden group hover:border-secondary hover:shadow-md transition-all flex flex-col shadow-sm">
                             <div class="relative aspect-4/3 bg-surface-container overflow-hidden">
                                 <img alt="Heavy-Duty Stainless Prep Table 1200mm" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDzF5X6gLcMmlYThj6uaznswam1psFVELklpBXjLJlu8X_MigjBfsKjNEGmBOnBWywi5hjaxyH9bntjhVSCUtWkAjVBb8nJF087KEqqHxR8dmwLQ4REKF4LL6n8VCryFmVJ-wqwTsLu4woQegZwKS6XBCuH5yKIFoR-oVrHrHXIAkkiWKOJyAb0DUNiHtSRNzYDj7GotQPEjA1J1EMQpJwsn1hXcKe2axuBGknBzFpvUjjN-f-FT2q0Ew"/>
                                 <div class="absolute top-3 left-3 bg-teal-50 border border-teal-200 text-teal-700 px-2 py-1 rounded-[4px] text-[10px] font-bold uppercase tracking-wider">IN STOCK</div>
@@ -222,9 +240,9 @@
                                     </button>
                                 </div>
                             </div>
-                        </div>
+                        </div> -->
                         <!-- Card 3: Safety Equipment -->
-                        <div class="bg-white border border-border-gray rounded-lg overflow-hidden group hover:border-secondary hover:shadow-md transition-all flex flex-col shadow-sm">
+                        <!-- <div class="bg-white border border-border-gray rounded-lg overflow-hidden group hover:border-secondary hover:shadow-md transition-all flex flex-col shadow-sm">
                             <div class="relative aspect-4/3 bg-surface-container overflow-hidden">
                                 <img alt="Industrial Safety Hard Hats with 6-Pt Harness" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" src="https://lh3.googleusercontent.com/aida-public/AB6AXuA1oqDsfIdJp_v-VX0EKP_ctRcFuLNaDVBWsyUNI1RddkEdb7AyP_HJHMwFf_nxbiqN1F1LrxMqvL8an7SfAr7Q18qK2Qdsdw5khopjH7rHMgbBxZQWt23-PiD2O0x4t4XMU9xQXZHtLM1B5Q4f5PAWzS0Vnj3JRyrkEZvInOh-QyI2u1hcxo-jzZtwYLD9qDJkd7EJn9eoKxofZdWp8ze_x_L6Vd3TpHQ7j1Jn-ofa4oXj-vWlFhRlUQ"/>
                                 <div class="absolute top-3 left-3 bg-teal-50 border border-teal-200 text-teal-700 px-2 py-1 rounded-[4px] text-[10px] font-bold uppercase tracking-wider">IN STOCK</div>
@@ -258,9 +276,9 @@
                                 </button>
                             </div>
                         </div>
-                    </div>
+                    </div> -->
                     <!-- Card 4: Industrial Plastics -->
-                    <div class="bg-white border border-border-gray rounded-lg overflow-hidden group hover:border-secondary hover:shadow-md transition-all flex flex-col shadow-sm">
+                    <!-- <div class="bg-white border border-border-gray rounded-lg overflow-hidden group hover:border-secondary hover:shadow-md transition-all flex flex-col shadow-sm">
                         <div class="relative aspect-4/3 bg-surface-container overflow-hidden">
                             <img alt="Industrial Pallet Stretch Film Rolls 500mm" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCLQ98ycUx7VqxubzMdas356Tyc4chG0HVKSRGszzOQw9FbPpslI0ImI2lMXAN3iwpK8wX65FvkiQEcnwJ6UWIxMOtGOgBrFxjAfGk5sneW23PUYi4vs0kR7UaSsJymgfC4KGafVHc_-Jns9z_UB4NlBOB3lt0dOsnbpxhX8lSc9ofNyyte4QDoEbQ_yZwTRI6Dsnax2Khv_xVUxICcNStN_1I7vZOUo9SBEOf9CVJBDyT9wbBcAJm3iA"/>
                             <div class="absolute top-3 left-3 bg-teal-50 border border-teal-200 text-teal-700 px-2 py-1 rounded-[4px] text-[10px] font-bold uppercase tracking-wider">IN STOCK</div>
@@ -295,9 +313,9 @@
                                 </button>
                             </div>
                         </div>
-                    </div>
+                    </div> -->
                     <!-- Card 5: Catering Equipment -->
-                    <div class="bg-white border border-border-gray rounded-lg overflow-hidden group hover:border-secondary hover:shadow-md transition-all flex flex-col shadow-sm">
+                    <!-- <div class="bg-white border border-border-gray rounded-lg overflow-hidden group hover:border-secondary hover:shadow-md transition-all flex flex-col shadow-sm">
                         <div class="relative aspect-4/3 bg-surface-container overflow-hidden">
                             <img alt="Commercial Bain Marie 4-Pan Buffet Station" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDfcNolEUisl7mvxeU-UyqWSo3b2lMqeruIj3M8QOmvOz7x1HKl4SHgFp0t1TwIZrmrhG68Vg-uAgfPKPVIRUvHB2RqHpDlJZZi70ARTG18LTGo25ESGp1O3ZFjISm8TvhEGoJcKSWMZTaBmPm05KiOlF1F_qK3f2enAf_vSkYc45E4pabmfJHnwIQl6DQ2rT5UHACU0VBnonBI8azSS6uTvDL43Dj67iefpnntuCj1IXBIxDL7VZE0GQ"/>
                             <div class="absolute top-3 left-3 bg-teal-50 border border-teal-200 text-teal-700 px-2 py-1 rounded-[4px] text-[10px] font-bold uppercase tracking-wider">IN STOCK</div>
@@ -333,9 +351,9 @@
                                 </button>
                             </div>
                         </div>
-                    </div>
+                    </div> -->
                     <!-- Card 6: Safety Equipment -->
-                    <div class="bg-white border border-border-gray rounded-lg overflow-hidden group hover:border-secondary hover:shadow-md transition-all flex flex-col shadow-sm">
+                    <!-- <div class="bg-white border border-border-gray rounded-lg overflow-hidden group hover:border-secondary hover:shadow-md transition-all flex flex-col shadow-sm">
                         <div class="relative aspect-4/3 bg-surface-container overflow-hidden">
                             <img alt="High-Visibility Reflective Safety Vests (Pack of 10)" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBfGfjAI3pdtfAnPLzdkno4Jsci2hWjQcwM9tIa7odn-6eauMyMMUHceu12Fe8lxoVoi6ii1cA3PZYM1ZXvWI3rr2qpytb03ofZ2KN0WWrEFNj5_Edt0KnUOg3BXF8RA7Urh4ITnDHxHeyoXrAnelG7FFjIiGY2lClM8012MJxm1O11MgjaUIBdotH8GlWZfB0VUx2KCEQnmRVpPgHcrTbDxLj_L8l-5ajdGO5253tZOTOA9d9nMZl7Iw"/>
                             <div class="absolute top-3 left-3 bg-teal-50 border border-teal-200 text-teal-700 px-2 py-1 rounded-[4px] text-[10px] font-bold uppercase tracking-wider">IN STOCK</div>
@@ -370,9 +388,9 @@
                                 </button>
                             </div>
                         </div>
-                    </div>
+                    </div> -->
                     <!-- Card 7: Industrial Plastics -->
-                    <div class="bg-white border border-border-gray rounded-lg overflow-hidden group hover:border-secondary hover:shadow-md transition-all flex flex-col shadow-sm">
+                    <!-- <div class="bg-white border border-border-gray rounded-lg overflow-hidden group hover:border-secondary hover:shadow-md transition-all flex flex-col shadow-sm">
                         <div class="relative aspect-4/3 bg-surface-container overflow-hidden">
                             <img alt="Stackable Food-Grade Poly Storage Tubs 50L" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCz1QXpP9cH8r06XoDF2SKLUxYpOcXwjWmn8I1dyO9mC8BWPGifRRfDNjszVXqSlwjna_zkI78B_RD8br1thRbJT_j7s4ddjsBOey_yZJsMD-l3J0qyohe5Y6qrzE0sD_rhqUsgQrrSvE7RSSpI5Qcv1LEifAkAsnZJmqhmmSTKkB_y2RaiKqeb_qoMP_eFfCMg3dctpizszdhk1V2zlGfC7avHQvOuVRFxaQMqJ8CY9kaRfj5fVAL5ig"/>
                             <div class="absolute top-3 left-3 bg-teal-50 border border-teal-200 text-teal-700 px-2 py-1 rounded-[4px] text-[10px] font-bold uppercase tracking-wider">IN STOCK</div>
@@ -403,9 +421,9 @@
                                 </button>
                             </div>
                         </div>
-                    </div>
+                    </div> -->
                     <!-- Card 8: Catering Equipment -->
-                    <div class="bg-white border border-border-gray rounded-lg overflow-hidden group hover:border-secondary hover:shadow-md transition-all flex flex-col shadow-sm">
+                    <!-- <div class="bg-white border border-border-gray rounded-lg overflow-hidden group hover:border-secondary hover:shadow-md transition-all flex flex-col shadow-sm">
                         <div class="relative aspect-4/3 bg-surface-container overflow-hidden">
                             <img alt="Stainless Steel Double Tank Commercial Fryer 16L" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBkjK4ojSkcRZ3wE7K4702YdBDNjjvFu2jkckomhRK6VclB9OKNkNL6txW9quqd9pS8hi4ofeIkGS8WQJ0DJ5qAyeeEoXw45i8WZP6W_3IaJQNIWuNXXdV43XGIOPbfsU9Pb9mk3Uyr1aXxZa36zd0QZNaBZ4bv8uQuR5zMpuYelkjd3tcUCN3eSuNBHOQe2s9ytrphhufZwBjLC-hSn5C668XOMonHqaaun7NS8jb2Aqv4GyEdln5geQ"/>
                             <div class="absolute top-3 left-3 bg-red-50 border border-red-200 text-error px-2 py-1 rounded-[4px] text-[10px] font-bold uppercase tracking-wider">OUT OF STOCK</div>
@@ -434,9 +452,9 @@
                                 </button>
                             </div>
                         </div>
-                    </div>
+                    </div> -->
                     <!-- Card 9: Safety Equipment -->
-                    <div class="bg-white border border-border-gray rounded-lg overflow-hidden group hover:border-secondary hover:shadow-md transition-all flex flex-col shadow-sm">
+                    <!-- <div class="bg-white border border-border-gray rounded-lg overflow-hidden group hover:border-secondary hover:shadow-md transition-all flex flex-col shadow-sm">
                         <div class="relative aspect-4/3 bg-surface-container overflow-hidden">
                             <img alt="Nitrile Industrial Chemical Gloves (Box of 100)" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAIYV1zexcBk3QPuyLlQL4JRBEnBKAAdelYVgKWXh4MSveWb3p8gOB9mS_uomWPsr9H25hAP_kGi7iWphjrtAq4_osRQknbGg6t4inNsWwhyg3pKNDJ64Ih9RrDWZ1YbmRZLHHqAyto7NgRgo3m_LaXRqtjYeMKDtslBatgoeEGdSRiDb6HFAIdJWy3yRFdYrSY0nflu8St5xT1hPigKV7wpvGgioxLUpR61uad5pmy3ERr1pVk1xpyIA"/>
                             <div class="absolute top-3 left-3 bg-teal-50 border border-teal-200 text-teal-700 px-2 py-1 rounded-[4px] text-[10px] font-bold uppercase tracking-wider">IN STOCK</div>
@@ -465,9 +483,9 @@
                                 </button>
                             </div>
                         </div>
-                    </div>
+                    </div> -->
                     <!-- Card 10: Industrial Plastics -->
-                    <div class="bg-white border border-border-gray rounded-lg overflow-hidden group hover:border-secondary hover:shadow-md transition-all flex flex-col shadow-sm">
+                    <!-- <div class="bg-white border border-border-gray rounded-lg overflow-hidden group hover:border-secondary hover:shadow-md transition-all flex flex-col shadow-sm">
                         <div class="relative aspect-4/3 bg-surface-container overflow-hidden">
                             <img alt="Commercial Polythene Packaging Film Roll 100m" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" src="https://lh3.googleusercontent.com/aida-public/AB6AXuC7ovzTi9trNjZW7ZQL3WRd6ce6xaeOJX9q_L68FH3s-JYJ-gq1phv-EEHqPmQfT8Kj5Vs76LBgGrPtPn1rXhVSush4Wog-1HelBDUg5h7pHJRQAuKlAwxxm1xMnfHUvq6pwdam503nX2l9tdcWE21bvaVOFQPS_WGxAo3zHkDPrRFHr4u57vzlJyMAhUfLPlT_PwZHFsme3JJTxRnbPPFtSzOyHFacc9brEwLB5Piu6FnLET0MGle9gA"/>
                             <div class="absolute top-3 left-3 bg-teal-50 border border-teal-200 text-teal-700 px-2 py-1 rounded-[4px] text-[10px] font-bold uppercase tracking-wider">IN STOCK</div>
@@ -498,9 +516,9 @@
                                 </button>
                             </div>
                         </div>
-                    </div>
+                    </div> -->
                     <!-- Card 11: Catering Equipment -->
-                    <div class="bg-white border border-border-gray rounded-lg overflow-hidden group hover:border-secondary hover:shadow-md transition-all flex flex-col shadow-sm">
+                    <!-- <div class="bg-white border border-border-gray rounded-lg overflow-hidden group hover:border-secondary hover:shadow-md transition-all flex flex-col shadow-sm">
                         <div class="relative aspect-4/3 bg-surface-container overflow-hidden">
                             <img alt="Commercial High-Power Kitchen Blender 2.5L" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDfb6GmMFF1P7aYx6auR8Wffi2-GqEmCvKxT0nOGV2aEKIOgCEGHolJFMszBOxLH8Nnm4e9KaPAodiQvdnm9OxOUpz7DJHlbKgqqfZx19UVouNbmvztZEEmrv2pgtz1Naqf6VN1zSAV7TXuThPNUnrFOoGYXJ0i8Rkbpir4kNPf3__TgZtibKy3etMpdoJzSjS5A88ifloCWsjDmyFim7ae7Ya3222cDDjbjjk-k_yBSFF1_nTdglFv7A"/>
                             <div class="absolute top-3 left-3 bg-teal-50 border border-teal-200 text-teal-700 px-2 py-1 rounded-[4px] text-[10px] font-bold uppercase tracking-wider">IN STOCK</div>
@@ -529,9 +547,9 @@
                                 </button>
                             </div>
                         </div>
-                    </div>
+                    </div> -->
                     <!-- Card 12: Safety Equipment -->
-                    <div class="bg-white border border-border-gray rounded-lg overflow-hidden group hover:border-secondary hover:shadow-md transition-all flex flex-col shadow-sm">
+                    <!-- <div class="bg-white border border-border-gray rounded-lg overflow-hidden group hover:border-secondary hover:shadow-md transition-all flex flex-col shadow-sm">
                         <div class="relative aspect-4/3 bg-surface-container overflow-hidden">
                             <img alt="Steel-Toe Puncture Resistant Work Boots" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDV-7L1AKJEmDavUTJ9GuVgXdkfeV8LcEQUn-WRGVV2ycj4G1XIPCXw1iRgYtXGpcSG8IX47xq4MCM9XsI7xQHK-eJjU14a4OZYiwAVCqTaKuP6gy3gsjgnaHPGASn0nx3qP7Ns7oUgzbASy-_8BMU0085wC-eJk-JUy_qyYzpL4dXnErfr9S7ZBvOIxQG6_KWc6RXWOAsy1pFXPfgknmgH3iJdQd9HH8N8UpNVX7sy7xhH1Ox6ZSyrQg"/>
                             <div class="absolute top-3 left-3 bg-teal-50 border border-teal-200 text-teal-700 px-2 py-1 rounded-[4px] text-[10px] font-bold uppercase tracking-wider">IN STOCK</div>
@@ -560,7 +578,7 @@
                                 </button>
                             </div>
                         </div>
-                    </div>
+                    </div> -->
                 </div>
                 <!-- Pagination -->
                 <div class="mt-12 flex justify-center">
